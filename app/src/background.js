@@ -562,17 +562,19 @@ export async function getLocality (url, settings) {
   let explodedUrl = explodeUrlNoHandler(url)
   log(explodedUrl)
   let handle = explodedUrl[1]
-  // TODO: handle double remote in the options and autoRedirect.
-  // can either go to local or remote when double remote.
-  // right now, onClicked goes to local on first click,
-  // then remote on second click. which aligns with the usual pattern.
+  // Double remote: the handle names an account on a different instance
+  // than the page host (e.g. /@user@other.instance). AutoJump treats a
+  // double-remote page as a remote page (see the tab-update handler),
+  // so the options' local/remote dropdowns govern it; onClicked goes
+  // to local on first click, then remote on second click, the usual
+  // pattern.
   let doubleRemote = false
 
   if (handle) {
-    let { username, remoteDomain } = handle.split('@').slice(1)
+    let [username, remoteDomain] = handle.split('@').slice(1)
     if (remoteDomain) {
       doubleRemote = true
-    } // bugged?
+    }
   }
   let instanceClean = get(settings, 'instanceClean', {
     default: await getInstance({ clean: true })
@@ -1617,11 +1619,13 @@ export async function onUpdated (tabId, changeInfo, tab) {
         let statusDropdown = await getStorageProperty(
           'AutoJumpOnLoadStatusDropdown'
         )
+        // 'remote-remote' starts with 'remote', so a double-remote
+        // page follows the user's remote choice here; it no longer
+        // auto-jumps when the user selected local-only.
         let statusDropdownMatches =
           jumpStatus &&
           statusDropdown &&
           (statusDropdown == 'first-opened' ||
-            locality == 'remote-remote' ||
             locality.startsWith(statusDropdown))
 
         let jumpAccount = await getStorageProperty('AutoJumpOnLoadAccount')
@@ -1632,7 +1636,6 @@ export async function onUpdated (tabId, changeInfo, tab) {
           jumpAccount &&
           accountDropdown &&
           (accountDropdown == 'first-opened' ||
-            locality == 'remote-remote' ||
             locality.startsWith(accountDropdown))
 
         let urlExplode = explodeUrlNoHandler(changeMastodonUriToUrl(tab.url))
