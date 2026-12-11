@@ -11,7 +11,7 @@ Features:
 - Toggle/Jump Between Local Mastodon Page & Original Mastodon page.
   - extension menu clickable action
   - context menu clickable button
-  - hotkey (default: alt+j for jump)
+  - hotkey (default: alt+j for jump; secondary: alt+t)
   - optional auto-Jump
     - by status or account
     - when local or remote
@@ -23,7 +23,6 @@ Features:
 In-Progress Features:
 
 - Bug Fixes
-- Copy Paste Prompt Triggers Auto-Jump
 
 2023 Changelog:
 January: Allow Toggling Between Instances. Fix following button.
