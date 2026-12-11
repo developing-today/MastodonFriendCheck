@@ -2145,6 +2145,11 @@ export async function onMessage (message, sender, sendResponse) {
       { status: 'onMessage', onMessage: true, response },
       sender?.tab
     )
+  } else if (message?.type == 'copyPrompt' && sender?.tab) {
+    // #8: a prompt was copied from a .copypaste prompt on the sender
+    // tab's page; jump that tab via the existing jump handler.
+    log('copyPrompt', { sender })
+    await jumpMastodonTab(sender.tab, { status: 'copyPrompt' })
   } else if (message?.type == 'echoRequest') {
     sendMessage(sender?.tab?.id, response, { type: 'echoResponse' })
   } else if (message?.type == 'syncLocalWithFollowsCsv') {
@@ -2263,8 +2268,11 @@ chrome.action.onClicked.addListener(async tab => {
 chrome.commands.onCommand.addListener(async command => {
   if (await getStorageProperty('Shortcuts')) {
     log('.onCommand', 'command enabled')
-    if (command === 'jump') {
+    if (command === 'jump' || command === 'toggle-jump') {
+      // 'toggle-jump' is the secondary hotkey (#9, default Alt+T); it
+      // triggers the same jump as the primary Alt+J (_execute_action).
       log('.onCommand', command)
+      await jumpCurrentTab()
     } else {
       log('.onCommand', 'Unknown command', command)
     }
