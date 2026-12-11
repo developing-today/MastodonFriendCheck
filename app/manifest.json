@@ -4,11 +4,19 @@
   "name": "Mastodon Friend Check",
   "description": "This extension shows 'Following' if you've already followed a remote Mastodon web profile.",
   "homepage_url": "https://src.developing.today/MastodonFriendCheck",
-  "permissions": ["activeTab", "alarms", "scripting", "storage", "contextMenus"],
-  "optional_host_permissions": ["https://*/*"],
+  "permissions": [
+    "activeTab",
+    "alarms",
+    "scripting",
+    "storage",
+    "contextMenus"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
   "action": {
-    "default_icon":  "res/icon.png",
-    "default_title": "Toggle Mastodon Page\n🐘 🐘 Jump Now  🐘"
+    "default_icon": "res/icon.png",
+    "default_title": "Toggle Mastodon Page\n\ud83d\udc18 \ud83d\udc18 Jump Now  \ud83d\udc18"
   },
   "background": {
     "service_worker": "src/background.js",
@@ -20,6 +28,12 @@
         "default": "Alt+J"
       },
       "description": "Toggle/Jump Mastodon Page"
+    },
+    "toggle-jump": {
+      "suggested_key": {
+        "default": "Alt+T"
+      },
+      "description": "Toggle/Jump Mastodon Page (secondary)"
     }
   },
   "content_scripts": [
@@ -34,7 +48,9 @@
         "*://*/i/web/profile/*",
         "*://*/web/statuses/*"
       ],
-      "js": ["src/content.js"],
+      "js": [
+        "src/content.js"
+      ],
       "runAt": "document_start"
     }
   ],

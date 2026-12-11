@@ -522,4 +522,21 @@ chrome.runtime.onMessage.addListener(onMessage)
 
 onLoad()
 log('loaded', window.location.href)
-// TODO autojump .copypaste prompt
+
+// Autojump on copy from a Mastodon copypaste prompt (#8): the remote
+// interaction dialog shows the local account address in a .copypaste
+// input for the user to copy and paste into their home instance.
+// Copying it is the signal the user is heading home, so send a
+// copyPrompt message; the background jumps this tab via the existing
+// jump handler (jumpMastodonTab).
+document.addEventListener(
+  'copy',
+  function (event) {
+    let target = event?.target
+    if (target && target.closest && target.closest('.copypaste')) {
+      log('copypaste prompt copied', { target })
+      sendMessage({ type: 'copyPrompt' })
+    }
+  },
+  { passive: true }
+)
